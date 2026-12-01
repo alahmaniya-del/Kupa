@@ -863,6 +863,9 @@ details.more>:not(summary){margin:0 12px 12px}
 @keyframes mcb{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 .mc-in-f{animation:mcf .28s ease-out}.mc-in-b{animation:mcb .28s ease-out}
 @media (prefers-reduced-motion:reduce){.mc-in-f,.mc-in-b{animation:none}}
+.salpick{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--muted)}
+.salpick .seg button{padding:6px 14px;min-height:36px}
+.salnote{flex-basis:100%;font-weight:600;font-size:.85rem}
 /* monthly report: screen preview + print */
 #rpo{scroll-padding-top:70px;position:fixed;inset:0;z-index:60;background:#d9d5cc;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top,0px)) 10px calc(24px + env(safe-area-inset-bottom,0px))}
 :root.pwa #rpo{padding-top:calc(64px + env(safe-area-inset-top,0px))}
@@ -974,6 +977,13 @@ function addDays(s,n){const [y,m,d]=s.split('-').map(Number);const t=new Date(y,
 function addMonths(s,n){const [y,m]=s.split('-').map(Number);const t=new Date(y,m-1+n,1);return t.getFullYear()+'-'+pad(t.getMonth()+1)}
 function dayDiff(a,b){const p=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)}
 function hDate(s,o){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('he-IL',o||{weekday:'long',day:'numeric',month:'long'})}
+function prevMonth(ym){const [y,m]=ym.split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+pad(m-1)}
+function mName(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('he-IL',{month:'long'})}
+function salPick(date,cur,act){const m=date.slice(0,7),d=+date.slice(8,10);if(d>10)return '';const p=prevMonth(m),v=cur||m;return `<div class="salpick"><span>המפרעה שייכת לחודש</span><div class="seg sm" role="group" aria-label="המפרעה שייכת לחודש">${[p,m].map(x=>`<button type="button" data-act="${act}" data-v="${x}" aria-pressed="${v===x}">${mName(x)}</button>`).join('')}</div>${v===p?`<small class="salnote">תירשם ב־${lastDayTxt(p)} עם הערה "ניתנה בפועל ב־${dTxt(date)}"</small>`:''}</div>`}
+function lastDay(ym){const [y,m]=ym.split('-').map(Number);return ym+'-'+pad(new Date(y,m,0).getDate())}
+function dTxt(iso){return +iso.slice(8,10)+'.'+ +iso.slice(5,7)}
+function lastDayTxt(ym){return dTxt(lastDay(ym))}
+function backDate(date,salM){if(salM&&salM===prevMonth(date.slice(0,7))&&+date.slice(8,10)<=10)return {date:lastDay(salM),note:'ניתנה בפועל ב־'+dTxt(date)};return null}
 function hMonth(s){const [y,m]=s.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'})}
 const nf=new Intl.NumberFormat('he-IL',{maximumFractionDigits:2});
 function ils(n,signed){const v=Math.round((n||0)*100)/100;const s=nf.format(Math.abs(v));const sg=v<0?'−':(signed&&v>0?'+':'');return '<span class="num">'+sg+'<span class="cur">₪</span>'+s+'</span>'}
@@ -1282,9 +1292,11 @@ function monthData(b,m){
   for(let i=1;i<=n;i++){const date=m+'-'+pad(i);const r={date,z:0,deposit:0,advance:0,owner:0,expense:0,close:0,counted:null,diff:0,has:false};
     for(const br of brs){const d=getDay(br,date);if(d.entries.length||d.count)r.has=true;
       for(const e of d.entries){const a=+e.amount||0;tot[e.type]=(tot[e.type]||0)+a;if(r[e.type]!==undefined&&e.type!=='close')r[e.type]+=a;
-        if(e.empId){const x=emp[e.empId]||(emp[e.empId]={adv:0,back:0});if(e.type==='advance')x.adv+=a;else if(e.type==='repay'||e.type==='offset')x.back+=a}}
+        if(e.empId){const x=emp[e.empId]||(emp[e.empId]={adv:0,back:0});if(e.type==='advance'){if(!e.salMonth||e.salMonth===m)x.adv+=a}else if(e.type==='repay'||e.type==='offset')x.back+=a}}
       r.close+=closing(br,date);if(d.count){r.counted=(r.counted||0)+(+d.count.amount);r.diff+=(+d.count.amount)-closing(br,date)}}
     if(r.has)rows.push(r)}
+  const nx=(()=>{const [a,b]=m.split('-').map(Number);return b===12?(a+1)+'-01':a+'-'+pad(b+1)})();
+  for(const d of S.days.values())if(brs.includes(d.branch)&&d.date.startsWith(nx))for(const e of d.entries)if(e.type==='advance'&&e.empId&&e.salMonth===m){const x=emp[e.empId]||(emp[e.empId]={adv:0,back:0});x.adv+=+e.amount||0}
   return {rows,tot,emp};
 }
 function viewMonth(){
@@ -1334,7 +1346,7 @@ function chartHTML(){const mode=S.chartMode||'day',b=S.branch,ser=zSeries(b,mode
   <div class="seg zseg" role="group" aria-label="תקופה">${Object.entries(nm).map(([m,l])=>`<button data-act="chart" data-v="${m}" aria-pressed="${mode===m}">${l}</button>`).join('')}</div>
   <div class="zbars m-${mode}">${ser.map((x,i)=>`<div class="zb${x.cur?' cur':''}"><span class="zv">${x.v?k(x.v):''}</span><span class="zcol"><i style="height:${Math.round(x.v/mx*100)}%;animation-delay:${i*45}ms"></i></span><span class="zl">${x.l}</span></div>`).join('')}</div>
   <div class="line muted"><span>סה״כ ${nm[mode]==='ימים'?'14 ימים':nm[mode]==='שבועות'?'8 שבועות':'6 חודשים'}: <b>${ils(tot)}</b></span><span>ממוצע: <b>${ils(cnt?tot/cnt:0)}</b></span></div></section>`}
-const APP_BUILD='28.11.2026 · 13:25';
+const APP_BUILD='30.11.2026 · 21:50';
 const SIC={
  rep:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -1415,7 +1427,7 @@ function drawEntry(){
   if(F.reading)h+=`<div class="banner info">קורא את שורת המזומן מה־Z…</div>`;
   else if(F.aiNote&&F.type==='z')h+=`<p class="pill ${/לא /.test(F.aiNote)?'warn':'ok'}" style="margin:0">${esc(F.aiNote)}</p>`;
   h+=`<div class="field"><label for="fAmt">${F.type==='adjust'?'סכום (מינוס לחוסר)':'סכום ב־₪'}</label><input id="fAmt" class="amt" inputmode="decimal" value="${esc(F.amount)}" placeholder="0"></div>`;
-  if(t.emp){h+=`<div class="field"><label for="fEmp">עובד</label>${true?`<select id="fEmp"><option value="">בחר עובד</option>${emps.map(e=>`<option value="${e.id}" ${e.id===F.empId?'selected':''}>${esc(e.name)}</option>`).join('')}<option value="__other" ${F.empId==='__other'||String(F.empId).startsWith('n:')?'selected':''}>אחר…</option></select>${F.empId==='__other'||String(F.empId).startsWith('n:')?`<input id="fOther" placeholder="שם העובד" value="${esc(F.other||(String(F.empId).startsWith('n:')?F.empId.slice(2):''))}" style="margin-top:6px">`:''}`:`<div class="banner info"><span>אין עובדים בסניף.</span><button class="btn" data-act="addEmp">הוסף עובד</button></div>`}</div>`}
+  if(t.emp){h+=`<div class="field"><label for="fEmp">עובד</label>${true?`<select id="fEmp"><option value="">בחר עובד</option>${emps.map(e=>`<option value="${e.id}" ${e.id===F.empId?'selected':''}>${esc(e.name)}</option>`).join('')}<option value="__other" ${F.empId==='__other'||String(F.empId).startsWith('n:')?'selected':''}>אחר…</option></select>${F.type==='advance'&&!F.editing?salPick(F.date,F.salM,'fsal'):''}${F.empId==='__other'||String(F.empId).startsWith('n:')?`<input id="fOther" placeholder="שם העובד" value="${esc(F.other||(String(F.empId).startsWith('n:')?F.empId.slice(2):''))}" style="margin-top:6px">`:''}`:`<div class="banner info"><span>אין עובדים בסניף.</span><button class="btn" data-act="addEmp">הוסף עובד</button></div>`}</div>`}
   if(F.type==='z'){h+=`<div class="field photo"><label>צילום Z</label>`;
     if(F.photoBusy)h+=`<div class="banner info">מעלה צילום…</div>`;
     else if(F.photo)h+=`<a href="#" target="_blank" rel="noopener"><img data-photo="${esc(F.photo)}" alt="צילום Z"></a><div class="inrow"><label class="filebtn" for="fCam">צלם שוב</label><button class="btn ghost" data-act="fnophoto">הסר</button></div>`;
@@ -1440,7 +1452,7 @@ function saveEntry(){
   if(TYPES[F.type].emp&&!F.empId)return bad('בחר עובד');
   if(F.empId==='__other'||String(F.empId).startsWith('n:')){const nm=(F.other||'').trim();if(!nm)return bad('כתוב את שם העובד');F.empId='n:'+nm}
   const e={id:F.editing?.id||uid(),type:F.type,amount:Math.round(a*100)/100,at:F.editing?.at||new Date().toISOString()};
-  if(TYPES[F.type].emp)e.empId=F.empId;if(F.type==='z'&&F.photo)e.photo=F.photo;if(F.photoBusy)return bad('המתן לסיום העלאת הצילום');if(F.ref.trim())e.ref=F.ref.trim();if(F.note.trim())e.note=F.note.trim();
+  if(TYPES[F.type].emp)e.empId=F.empId;if(F.type==='advance'&&!F.editing){const bd=backDate(F.date,F.salM);if(bd){F.date=bd.date;F.note=(F.note.trim()?F.note.trim()+' · ':'')+bd.note}}if(F.type==='z'&&F.photo)e.photo=F.photo;if(F.photoBusy)return bad('המתן לסיום העלאת הצילום');if(F.ref.trim())e.ref=F.ref.trim();if(F.note.trim())e.note=F.note.trim();
   if(F.editing){const old=getDay(F.editing.branch,F.editing.date);if(F.editing.branch!==F.branch||F.editing.date!==F.date){saveDay({...old,entries:old.entries.filter(x=>x.id!==e.id)})}}
   const day=getDay(F.branch,F.date);const entries=day.entries.filter(x=>x.id!==e.id);entries.push(e);saveDay({...day,entries});
   closeSheet();toast(F.editing?'נשמר':TYPES[e.type].label+' נרשם');render();
@@ -1652,7 +1664,7 @@ document.addEventListener('click',ev=>{
     case 'goday':S.date=v;if(S.monthBranch!=='both')S.branch=S.monthBranch;S.tab='day';render();window.scrollTo(0,0);break;
     case 'new':if(v==='deposit'&&S.tab==='home'&&!S.readOnly){Z={kind:'dep',stage:'bank',back:null,amount:'',branch:S.branch,date:today()};zDraw()}else if(v==='advance'&&S.tab==='home'&&!S.readOnly){Z={kind:'emp',stage:'emp',amount:'',empId:'',other:'',branch:S.branch,date:today(),autoF:true};zDraw()}else if(v==='owner'&&S.tab==='home'&&!S.readOnly){Z={kind:'owner',stage:'owner',amount:'',who:'',branch:S.branch,date:today(),autoF:true};zDraw()}else if(v==='z'&&S.tab==='home'&&!S.readOnly){const zf=document.getElementById('zFile');zf.value='';zf.click()}else entrySheet({type:v});break;
     case 'empnew':entrySheet({type:v,empId:el.dataset.id});break;
-    case 'edit':{const d=getDay(el.dataset.branch,el.dataset.date);const e=d.entries.find(x=>x.id===el.dataset.id);if(e)entrySheet({type:e.type,photo:e.photo||'',lock:false,amount:String(e.amount),empId:e.empId||'',ref:e.ref||'',note:e.note||'',date:d.date,branch:d.branch,editing:{id:e.id,at:e.at,date:d.date,branch:d.branch}});break}
+    case 'edit':{const d=getDay(el.dataset.branch,el.dataset.date);const e=d.entries.find(x=>x.id===el.dataset.id);if(e)entrySheet({type:e.type,photo:e.photo||'',lock:false,amount:String(e.amount),empId:e.empId||'',salM:e.salMonth||'',ref:e.ref||'',note:e.note||'',date:d.date,branch:d.branch,editing:{id:e.id,at:e.at,date:d.date,branch:d.branch}});break}
     case 'ftype':readEntryForm();F.type=v;drawEntry();break;
     case 'fsave':saveEntry();break;
     case 'zok':zConfirm();break;
@@ -1727,6 +1739,8 @@ document.addEventListener('click',ev=>{
       if(Z&&Z.stage==='pin')zDraw();break}
     case 'newdep':Z.stage='dep';Z.amount='';Z.err='';zDraw();{const i=document.getElementById('oAmt');i&&i.focus()}break;
     case 'hback':if(!Z.back){zClose();break}Z.stage=Z.back;Z.err='';zDraw();break;
+    case 'esal':empKeep();Z.salM=v;zDraw();break;
+    case 'fsal':readEntryForm();F.salM=v;drawEntry();break;
     case 'eemp':empKeep();Z.empId=v;Z.focusOther=v==='__other';Z.err='';zDraw();break;
     case 'eok':empConfirm();break;
     case 'addyes':{const ne={id:uid(),name:Z.other,branch:Z.branch,active:true};S.employees=[...S.employees,ne];saveEmployees();empFinish(ne.id);break}
@@ -1797,7 +1811,7 @@ function empConfirm(){empKeep();const n=parseAmt(Z.amount);
   let id=Z.empId;if(id==='__other'){const nm=(Z.other||'').trim();if(!nm){Z.err='כתוב את שם העובד';zDraw();return}Z.other=nm;Z.stage='addask';zDraw();return}
   empFinish(id)}
 function empFinish(id){const n=parseAmt(Z.amount);
-  const z=Z;const day=getDay(z.branch,z.date);saveDay({...day,entries:[...day.entries,{id:uid(),type:z.ptype||'advance',amount:Math.round(n*100)/100,empId:id,at:new Date().toISOString()}]});render();z.sum=mkSum(z.ptype==='salary'?'תשלום משכורת':'מפרעת עובד',Math.round(n*100)/100,empName(id));
+  const z=Z;const bd=(z.ptype||'advance')==='advance'?backDate(z.date,z.salM):null;const day=getDay(z.branch,bd?bd.date:z.date);saveDay({...day,entries:[...day.entries,{id:uid(),type:z.ptype||'advance',amount:Math.round(n*100)/100,empId:id,at:new Date().toISOString(),...(bd?{note:bd.note}:{})}]});render();z.sum=mkSum(z.ptype==='salary'?'תשלום משכורת':'מפרעת עובד',Math.round(n*100)/100,empName(id));
   z.stage='done';zDraw();setTimeout(()=>{if(Z===z)zClose()},5000)}
 const XF={dep:{type:'deposit',title:'הפקדה לבנק',done:'ההפקדה נרשמה',hist:'היסטוריית הפקדות'},sav:{type:'savings',title:'העברה לחיסכון',done:'ההעברה נרשמה',hist:'היסטוריית העברות לחיסכון'},chg:{type:'change',title:'העברה לקופת עודף',done:'ההעברה נרשמה',hist:'היסטוריית העברות לקופת עודף'},w:{type:'w',title:'W',done:'ה־W נרשם',hist:'היסטוריית W'},chb:{type:'changeback',title:'החזרה מקופת עודף לקופה',done:'הכסף הוחזר לקופה',hist:'היסטוריית החזרות מעודף'}};
 function nextW(b){let m=0;for(const d of S.days.values())if(d.branch===b)for(const e of d.entries)if(e.type==='w'&&/^\d+$/.test(String(e.ref||'')))m=Math.max(m,+e.ref);return String(m+1).padStart(3,'0')}
@@ -1831,6 +1845,7 @@ function zDraw(){document.documentElement.classList.toggle('zlock',!!Z);try{tlRa
     h+=`<div class="q sm">${Z.ptype==='salary'?'תשלום משכורת':'מפרעת עובד'}</div>
     <label class="zbox cmp" for="oAmt"><span class="bl">כמה?</span><span class="amtrow"><span class="cur">₪</span><input id="oAmt" inputmode="decimal" placeholder="0" value="${esc(Z.amount)}"></span></label>
     <div class="egrid sm" role="group" aria-label="עובד">${emps.map(e=>`<button data-act="eemp" data-v="${e.id}" aria-pressed="${Z.empId===e.id}">${Z.empId===e.id?'✓ ':''}${esc(e.name)}</button>`).join('')}<button data-act="eemp" data-v="__other" aria-pressed="${oth}">${oth?'✓ ':''}אחר</button></div>${oth?`<input class="oth" id="eOther" placeholder="שם העובד" value="${esc(Z.other||'')}">`:''}
+    ${Z.ptype==='salary'?'':salPick(Z.date,Z.salM,'esal')}
     ${Z.err?`<div class="zerr">${Z.err}</div>`:''}<div class="acts"><button class="ok" data-act="eok">אשר</button><button class="lnk" data-act="hist" data-v="${Z.ptype==='salary'?'salary':'advance'}">${Z.ptype==='salary'?'היסטוריית משכורות':'היסטוריית מפרעות'}</button><button class="lnk" data-act="zcancel">ביטול</button></div>`}
   else if(Z.stage==='emplist'){const emps=S.employees.filter(e=>!e.deleted&&e.branch===Z.branch&&e.active!==false);
     h+=`<div class="q">למי? · <span class="cur">₪</span>${esc(fmtTyped(Z.amount))}</div>
