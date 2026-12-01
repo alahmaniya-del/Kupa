@@ -866,21 +866,39 @@ details.more>:not(summary){margin:0 12px 12px}
 .salpick{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--muted)}
 .salpick .seg button{padding:6px 14px;min-height:36px}
 .salnote{flex-basis:100%;font-weight:600;font-size:.85rem}
-.mcb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:4px 16px 10px;background:#b59a62;color:#14231c;border-radius:14px;padding:12px 14px;cursor:pointer}
-.mcb-t{flex:1;display:flex;flex-direction:column}.mcb-t b{font-size:1rem;font-weight:800}.mcb-t small{font-weight:600;font-size:.85rem}
+.mcb{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:calc(100% - 32px);margin:10px 16px 4px;background:#c7c2b5;color:#1c322a;border-radius:14px;padding:8px 14px;cursor:pointer}
+.mcb-k{font-size:.88rem;font-weight:700}.mcb-v{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}.mcb-go{align-self:stretch;background:#1c322a;color:#f3efe6;border-radius:11px;padding:11px;font-weight:800}
 #mco{position:fixed;inset:0;z-index:70;background:rgba(20,30,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}
-.mc-card{background:var(--surface,#f7f5f0);color:var(--ink);border-radius:20px;padding:18px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:12px}
+.mc-card{background:#c7c2b5;color:#1c322a;border-radius:20px;padding:18px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:12px}
 .mc-ttl{font-size:1.15rem;font-weight:800}
 .mc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc-stats>div{background:var(--sunk);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.mc-stats small{color:var(--muted);font-weight:700;font-size:.8rem}.mc-stats b{font-size:1.25rem;font-weight:800}.mc-stats .hot b{color:#8a5a1f}
 .mc-sub{color:var(--muted);font-weight:700;font-size:.85rem;margin-bottom:-4px}
 .mc-dep{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.mc-dep span{flex:1;display:flex;flex-direction:column}.mc-dep small{color:var(--muted);font-weight:600}
-.mc-x{all:unset;cursor:pointer;color:var(--muted);padding:4px 6px}.mc-dep>b{white-space:nowrap}
+.mc-x{all:unset;cursor:pointer;color:var(--muted);padding:4px 6px}.mc-dep>b{white-space:nowrap;flex:none;display:inline-flex;align-items:baseline;gap:1px}.mc-dep>b *{display:inline!important}
 .mc-empty{color:var(--muted);font-weight:600;font-size:.9rem}
 .mc-add{display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}.mc-add input{flex:1;min-width:0;font-size:1.1rem;font-weight:700;border:0;background:transparent;color:var(--ink)}.mc-add .btn{flex:none}
+.mc-types{align-self:stretch;display:grid!important;grid-template-columns:1fr 1fr}.mc-types button{min-height:40px}
+#mco select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;padding:0 12px}
 .mc-err{color:#a33;font-weight:700;font-size:.9rem}
-.mc-close{width:100%}.mc-foot{color:var(--muted);font-size:.85rem;font-weight:600;text-align:center}.mc-cancel{align-self:center}
+.mc-close{width:100%}.mc-foot{color:var(--muted);font-size:.85rem;font-weight:600;text-align:center}.mc-cancel{all:unset;cursor:pointer;color:var(--muted);font-weight:700;padding:8px 14px;align-self:center;text-decoration:underline}
 .mc-ok{align-items:center;text-align:center}.mc-ok svg{color:#3e6a56}
 :root.mc-on body{overflow:hidden}
+.mc-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 0 4px}.mc-top small{color:var(--muted);font-weight:700}
+.mc-big{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:center;gap:4px}
+.mc-big input{all:unset;width:7ch;text-align:center;font:inherit;border-bottom:2px solid var(--line)}
+.mc-q{font-weight:800;margin-top:4px;text-align:center}
+.mc-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:rtl}#mco{direction:rtl}
+.mc-opt{all:unset;box-sizing:border-box;aspect-ratio:1/0.72;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;background:#1c322a;color:#f3efe6;border-radius:16px;padding:12px;font-weight:800;cursor:pointer}.mc-opt svg{width:28px;height:28px}
+.mc-opt.keep{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;padding:15px}
+.mc-opt.keep{background:var(--sunk);color:var(--ink)}
+.mc-done{display:flex;flex-direction:column;gap:6px}
+.mc-who{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc-who button{all:unset;box-sizing:border-box;text-align:center;padding:12px;border-radius:12px;background:var(--sunk);font-weight:700;cursor:pointer}.mc-who button[aria-pressed="true"]{background:#1c322a;color:#f3efe6}
+#mco .mc-top small,#mco .mc-foot,#mco .mc-cancel,#mco .mc-dep small{color:#3d5247}
+#mco .mc-opt.keep{background:rgba(28,50,42,.12);color:#1c322a}
+#mco .mc-who button{background:rgba(255,255,255,.4);color:#1c322a}#mco .mc-who button[aria-pressed="true"]{background:#1c322a;color:#f3efe6}
+#mco .mc-dep{border-color:rgba(28,50,42,.2);background:rgba(255,255,255,.3)}
+#mco .mc-big input{border-bottom-color:rgba(28,50,42,.3);color:#1c322a}
+#mco .mc-close{background:#1c322a;color:#f3efe6}
 /* monthly report: screen preview + print */
 #rpo{scroll-padding-top:70px;position:fixed;inset:0;z-index:60;background:#d9d5cc;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top,0px)) 10px calc(24px + env(safe-area-inset-bottom,0px))}
 :root.pwa #rpo{padding-top:calc(64px + env(safe-area-inset-top,0px))}
@@ -1252,7 +1270,7 @@ function viewHome(){
   const moves=all.filter(e=>cashOf(e)).slice(0,30);
   const dshort=ds=>{const [y,m,d]=ds.split('-');return `${d}/${m}/${y.slice(2)}`};
   const lab0=e=>(e.type==='z'?'Z'+(e.ref?' מס׳ '+e.ref:''):e.type==='deposit'?'הפקדה לבנק':e.type==='savings'?'העברה לחיסכון':e.type==='change'?'העברה לקופת עודף':e.type==='changeback'?'החזרה מקופת עודף':e.type==='w'?'W'+(e.ref?' מס׳ '+e.ref:''):e.type==='advance'?'מפרעת עובד · '+empName(e.empId):e.type==='salary'?'משכורת · '+empName(e.empId):e.type==='owner'?'מפרעת בעלים · '+(e.ref||'')+(e.note?' · '+e.note:''):(TYPES[e.type]?.label||''));
-  const lab=e=>{const t=lab0(e),n=e.note&&/בפועל/.test(e.note)?e.note.replace('הופקד בפועל','הופקד').replace('ניתנה בפועל','ניתנה'):'';return n?t+' · '+n:t};
+  const lab=e=>{const t=lab0(e),n=e.note&&/בפועל/.test(e.note)?e.note.replace('הופקד בפועל','הופקד').replace('ניתנה בפועל','ניתנה').replace('נמשך בפועל','נמשך'):'';return n?t+' · '+n:t};
   const lastZ=all.find(e=>e.type==='z');const lastA=all.find(e=>e.type==='advance');const lastS=all.find(e=>e.type==='salary');const lastC=all.find(e=>e.type==='change'||e.type==='changeback');const salM=all.filter(e=>e.type==='salary'&&e.date.startsWith(mk)).reduce((t,e)=>t+(+e.amount||0),0);const chgT=changeBal(b);const lastO=all.find(e=>e.type==='owner');
   const whenTxt=e=>`<bdi dir="ltr">${dshort(e.date)}${e.at?' '+pad(new Date(e.at).getHours())+':'+pad(new Date(e.at).getMinutes()):''}</bdi>`;
   const whenS=e=>{const [y,m,d]=e.date.split('-');return `<bdi dir="ltr">${d}/${m}${e.at?' '+pad(new Date(e.at).getHours())+':'+pad(new Date(e.at).getMinutes()):''}</bdi>`};
@@ -1363,7 +1381,7 @@ function chartHTML(){const mode=S.chartMode||'day',b=S.branch,ser=zSeries(b,mode
   <div class="seg zseg" role="group" aria-label="תקופה">${Object.entries(nm).map(([m,l])=>`<button data-act="chart" data-v="${m}" aria-pressed="${mode===m}">${l}</button>`).join('')}</div>
   <div class="zbars m-${mode}">${ser.map((x,i)=>`<div class="zb${x.cur?' cur':''}"><span class="zv">${x.v?k(x.v):''}</span><span class="zcol"><i style="height:${Math.round(x.v/mx*100)}%;animation-delay:${i*45}ms"></i></span><span class="zl">${x.l}</span></div>`).join('')}</div>
   <div class="line muted"><span>סה״כ ${nm[mode]==='ימים'?'14 ימים':nm[mode]==='שבועות'?'8 שבועות':'6 חודשים'}: <b>${ils(tot)}</b></span><span>ממוצע: <b>${ils(cnt?tot/cnt:0)}</b></span></div></section>`}
-const APP_BUILD='01.12.2026 · 21:50';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
+const APP_BUILD='01.12.2026 · 22:20';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
 const SIC={
  rep:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -1527,22 +1545,29 @@ function cashThrough(b,date){let t=0;for(const d of S.days.values())if(d.branch=
 function isClosed(b,ym){return !!(S.settings&&S.settings.closed&&S.settings.closed[b]&&S.settings.closed[b][ym])}
 function mcState(b){const cur=today().slice(0,7),P=prevMonth(cur),end=lastDay(P);
   const any=[...S.days.values()].some(d=>d.branch===b&&d.date.startsWith(P)&&d.entries.length);
-  const left=cashThrough(b,end),back=getDay(b,end).entries.filter(e=>e.type==='deposit'&&/הופקד בפועל/.test(e.note||''));
+  const left=cashThrough(b,end),back=getDay(b,end).entries.filter(e=>/בפועל/.test(e.note||''));
   return {P,end,any,left,back,orig:left+back.reduce((t,e)=>t+(+e.amount||0),0),closed:isClosed(b,P)}}
-function mcBanner(b){const m=mcState(b);if(!m.any||m.closed||S.readOnly)return '';
-  return `<button class="mcb" data-act="mcopen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M9 16l2 2 4-4"/></svg><span class="mcb-t"><b>סגור את ${mName(m.P)}</b><small>${m.left>0.004?'נשארו בקופה '+ils(m.left):'אין יתרה להפקיד'}</small></span><span aria-hidden="true">‹</span></button>`}
+function mcBanner(b){const m=mcState(b);if(!m.any||m.closed||S.readOnly)return '';if(!DEMO){const lastZ=getDay(b,m.end).entries.some(e=>e.type==='z');if(!lastZ&&+today().slice(8,10)<2)return ''}
+  return `<button class="mcb" data-act="mcopen"><span class="mcb-k">סגירת יתרה חודש ${mName(m.P)}</span><span class="mcb-v">${ils(m.left)}</span></button>`}
 function mcDraw(){let o=document.getElementById('mco');if(!o){o=document.createElement('div');o.id='mco';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
-  const b=S.branch,m=mcState(b),yy=m.P.slice(0,4);
-  o.innerHTML=`<div class="mc-card"><div class="mc-ttl">סגירת ${mName(m.P)} ${yy} · ${esc(BRANCHES[b])}</div>
-  <div class="mc-stats"><div><small>נשאר מ${mName(m.P)}</small><b>${ils(m.orig)}</b></div><div class="${m.left>0.004?'hot':''}"><small>נשאר להפקיד</small><b>${ils(m.left)}</b></div></div>
-  <div class="mc-sub">הפקדות על ${mName(m.P)}</div>
-  ${m.back.map(e=>`<div class="mc-dep"><span><b>הפקדה לבנק · ${dTxt(m.end)}</b><small>${esc(e.note||'')}</small></span><b>${ils(+e.amount)}</b><button class="mc-x" data-act="mcdel" data-v="${e.id}" aria-label="מחק הפקדה">✕</button></div>`).join('')||'<div class="mc-empty">עוד לא נרשמה הפקדה</div>'}
-  ${m.left>0.004?`<div class="mc-add"><span class="cur">₪</span><input id="mcAmt" inputmode="decimal" value="${String(m.left)}" aria-label="סכום הפקדה"><button class="btn" data-act="mcdep">הוסף הפקדה</button></div>`:''}
-  <div id="mcErr" class="mc-err" hidden></div>
-  <button class="btn mc-close" data-act="mcclose">סגור חודש</button>
-  <div class="mc-foot">${m.left>0.004?`אפשר לסגור גם בלי להפקיד הכול · ${ils(m.left)} יעברו ל${mName(today().slice(0,7))}`:`${mName(today().slice(0,7))} יתחיל מ־₪0`}</div>
-  <button class="lnk mc-cancel" data-act="mccancel">ביטול</button></div>`;
-  document.documentElement.classList.add('mc-on')}
+  const b=S.branch,m=mcState(b),cur=today().slice(0,7),st=S.mcStep;let h='';
+  if(!st){
+    h=`<div class="mc-top"><small>יתרה בסוף ${mName(m.P)} · ${esc(BRANCHES[b])}</small><div class="mc-big">${ils(m.left)}</div>${m.back.length?`<small>מתוך ${ils(m.orig)}</small>`:''}</div>
+    ${m.back.length?`<div class="mc-done">${m.back.map(e=>`<div class="mc-dep"><span><b>${MC_T[e.type]||''}${e.empId?' · '+esc(empName(e.empId)):e.type==='owner'&&e.ref?' · '+esc(e.ref):''}</b></span><b>${ils(+e.amount)}</b><button class="mc-x" data-act="mcdel" data-v="${e.id}" aria-label="בטל">✕</button></div>`).join('')}</div>`:''}
+    ${m.left>0.004?`<div class="mc-q">מה עושים עם היתרה?</div><div class="mc-opts">${Object.entries(MC_T).map(([k,l])=>`<button class="mc-opt" data-act="mcstep" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MC_IC[k]}</svg>${l}</button>`).join('')}
+      <button class="mc-opt keep" data-act="mcclose">להשאיר בקופה · עובר ל${mName(cur)}</button></div>`
+      :`<button class="btn mc-close" data-act="mcclose">סגור את ${mName(m.P)}</button><div class="mc-foot">${mName(cur)} יתחיל מ־₪0</div>`}
+    <button class="lnk mc-cancel" data-act="mccancel">אחר כך</button>`;
+  }else{
+    const emps=S.employees.filter(e=>!e.deleted&&e.active!==false&&(e.branch===b||e.branch==='both'));
+    h=`<div class="mc-top"><small>${MC_T[st]}</small><div class="mc-big"><span class="cur">₪</span><input id="mcAmt" inputmode="decimal" value="${String(m.left)}" aria-label="סכום"></div><small>מתוך ${ils(m.left)} שנשארו</small></div>
+    ${st==='advance'||st==='salary'?`<div class="mc-who">${emps.map(e=>`<button data-act="mcwho" data-v="${e.id}" aria-pressed="${S.mcWho===e.id}">${esc(e.name)}</button>`).join('')}</div>`:st==='owner'?`<div class="mc-who">${OWNERS.map(n=>`<button data-act="mcwho" data-v="${esc(n)}" aria-pressed="${S.mcWho===n}">${esc(n)}</button>`).join('')}</div>`:''}
+    <div id="mcErr" class="mc-err" hidden></div>
+    <button class="btn mc-close" data-act="mcdep">אשר</button><button class="lnk mc-cancel" data-act="mcstep" data-v="">חזרה</button>`;
+  }
+  o.innerHTML=`<div class="mc-card">${h}</div>`;document.documentElement.classList.add('mc-on')}
+const MC_T={deposit:'הפקדה לבנק',advance:'מפרעת עובד',owner:'מפרעת בעלים',salary:'משכורת'},MC_N={deposit:'הופקד בפועל ב־',advance:'ניתנה בפועל ב־',salary:'ניתנה בפועל ב־',owner:'נמשך בפועל ב־'};
+const MC_IC={deposit:'<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M9 21v-5h6v5"/>',advance:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',owner:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',salary:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>'};
 function mcHide(){const o=document.getElementById('mco');if(o)o.remove();document.documentElement.classList.remove('mc-on')}
 function mcDone(P){let o=document.getElementById('mco');if(!o)return;o.innerHTML=`<div class="mc-card mc-ok"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div class="mc-ttl">${mName(P)} נסגר</div><div class="mc-foot">כל ה־Z וההפקדות של ${mName(P)} נמצאים באותו חודש</div><button class="btn mc-close" data-act="mccancel">סיום</button></div>`}
 function mcatView(b){
@@ -1815,11 +1840,15 @@ document.addEventListener('click',ev=>{
     case 'saveMail':mailSave(S.branch||'rishon');break;
     case 'csv':exportCsv();break;
     case 'pdf':S.pdfTitle='';pdfOpen();break;
-    case 'mcopen':mcDraw();break;
+    case 'mcopen':S.mcStep='';S.mcWho='';mcDraw();break;
     case 'mccancel':mcHide();render();break;
-    case 'mcdep':{const b=S.branch,m=mcState(b),n=parseAmt(document.getElementById('mcAmt').value),er=document.getElementById('mcErr');
-      if(!isFinite(n)||n<=0){er.textContent='הכנס סכום';er.hidden=false;break}if(n>m.left+0.004){er.textContent='זה יותר ממה שנשאר להפקיד ('+ils(m.left)+')';er.hidden=false;break}
-      const day=getDay(b,m.end);saveDay({...day,entries:[...day.entries,{id:uid(),type:'deposit',amount:Math.round(n*100)/100,at:new Date().toISOString(),note:'הופקד בפועל ב־'+dTxt(today())}]});mcDraw();break}
+    case 'mcdep':{const b=S.branch,m=mcState(b),t=S.mcStep||'deposit',n=parseAmt(document.getElementById('mcAmt').value),er=document.getElementById('mcErr'),w=S.mcWho||'';
+      if(!isFinite(n)||n<=0){er.textContent='הכנס סכום';er.hidden=false;break}if(n>m.left+0.004){er.textContent='זה יותר מהיתרה ('+ils(m.left)+')';er.hidden=false;break}
+      if(t!=='deposit'&&!w){er.textContent=t==='owner'?'בחר מי משך':'בחר עובד';er.hidden=false;break}
+      const e={id:uid(),type:t,amount:Math.round(n*100)/100,at:new Date().toISOString(),note:MC_N[t]+dTxt(today())};if(t==='advance'||t==='salary')e.empId=w;if(t==='owner')e.ref=w;
+      const day=getDay(b,m.end);saveDay({...day,entries:[...day.entries,e]});S.mcStep='';S.mcWho='';mcDraw();break}
+    case 'mcstep':S.mcStep=v;S.mcWho='';mcDraw();break;
+    case 'mcwho':{const a=document.getElementById('mcAmt')?.value;S.mcWho=v;mcDraw();if(a!=null)document.getElementById('mcAmt').value=a;break}
     case 'mcdel':{const b=S.branch,m=mcState(b),day=getDay(b,m.end);saveDay({...day,entries:day.entries.filter(e=>e.id!==v)});mcDraw();break}
     case 'mcclose':{const b=S.branch,m=mcState(b),c={...((S.settings&&S.settings.closed)||{})};c[b]={...(c[b]||{}),[m.P]:{at:new Date().toISOString(),left:m.left}};S.settings={...S.settings,closed:c};saveSettings();mcDone(m.P);break}
     case 'mcatpdf':S.pdfTitle=({z:'Z',w:'W',deposit:'הפקדות',advance:'מפרעות-עובדים',owner:'משיכות-בעלים',salary:'משכורות',change:'עודף'})[S.mcat]||'';pdfOpen(mcatPdfHTML());break;
