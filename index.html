@@ -1008,7 +1008,7 @@ function opening(b){const o=S.settings.opening?.[b];return o&&o.date?o:{date:'',
 function sortedDays(b){return [...S.days.values()].filter(d=>d.branch===b).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0)}
 function balanceBefore(b,date){const o=opening(b);let bal=+o.amount||0;for(const d of sortedDays(b)){if(d.date>=date)break;if(o.date&&d.date<o.date)continue;bal+=dayNet(d)}return bal}
 function closing(b,date){const d=getDay(b,date);const o=opening(b);if(o.date&&date<o.date)return dayNet(d);return balanceBefore(b,date)+dayNet(d)}
-function empDebt(id){let s=0;for(const d of S.days.values())for(const e of d.entries){if(e.empId!==id)continue;if(e.type==='advance')s+=+e.amount;else if(e.type==='repay'||e.type==='offset')s-=+e.amount}return s}
+function empDebt(id){let s=0;const mk=today().slice(0,7);for(const d of S.days.values()){if(!d.date||!d.date.startsWith(mk))continue;for(const e of d.entries){if(e.empId!==id)continue;if(e.type==='advance')s+=+e.amount;else if(e.type==='repay'||e.type==='offset')s-=+e.amount}}return s}
 function empEntries(id){const out=[];for(const d of S.days.values())for(const e of d.entries)if(e.empId===id)out.push({...e,date:d.date,branch:d.branch});return out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.at<b.at?1:-1))}
 function empName(id){if(String(id).startsWith('n:'))return id.slice(2);return S.employees.find(e=>e.id===id)?.name||'עובד שנמחק'}
 function lastDeposit(b,upTo){let last=null;for(const d of sortedDays(b)){if(d.date>upTo)break;if(d.entries.some(e=>e.type==='deposit'))last=d.date}return last}
@@ -1251,7 +1251,7 @@ function viewHome(){
   <div class="hv-fold"><div class="hv-trow"><h1 class="hv-ttl">קופת מזומנים</h1><button class="hv-scan" data-act="qago" data-v="z" aria-label="סריקת Z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg></button><button class="hv-gear" data-act="tab" data-v="settings" aria-label="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3c.4-1.7 3-1.7 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1.1-2.6c-1.7-.4-1.7-3 0-3.4a1.7 1.7 0 0 0 1.1-2.5c-.9-1.6.8-3.3 2.4-2.4a1.7 1.7 0 0 0 2.5-1.1z"/><circle cx="12" cy="12" r="3"/></svg></button></div><header class="hv-acct"><span class="hv-br" aria-hidden="true">סניף</span><button class="hv-acc" data-act="acct" aria-label="סניף ${ACCT[b]||b}, להחלפה"><span>${({rishon:'ראשל״צ',jerusalem:'ירושלים'})[b]||b}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></header><section class="hv-band c1" data-act="ledger" role="button" tabindex="0"><div class="hv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 8l11-4 1.5 4"/><path d="M15 13h5v3h-5a1.5 1.5 0 0 1 0-3z"/></svg></div><div class="hv-body"><div class="hv-lbl">יתרת מזומן</div><span id="cashBig" class="${cash<-0.004?'neg':''}" data-v="${Math.round(cash*100)/100}">${moneyHTML(S.loaded&&S.shownCash!==undefined?S.shownCash:cash,'hv-big')}</span>
     ${moves.length?`<div class="hv-tl">${moves.map((e,k)=>`<div class="hv-tli${k===0?' first':''}${k===moves.length-1?' last':''}"><span class="tln"></span><span class="tdot"></span><span class="tdate">${dshort(e.date)}</span><span class="tdesc"><b>${esc(lab(e))}</b>${moneyHTML(cashOf(e),'tamt',true)}</span></div>`).join('')}</div>`:`<div class="hv-sub">עדיין אין תנועות</div>`}</div></section>
   <section class="hv-band c2" data-act="stmt" data-v="z" role="button" tabindex="0"><div class="hv-ic">${IC.z}</div><div class="hv-body"><div class="hv-lbl">סיכום יומי · Z</div>${lastZ?`${moneyHTML(+lastZ.amount,'hv-mid')}<div class="hv-line${lastZ.photo?' zlink':''}"${lastZ.photo?` data-act="zimg" data-v="${esc(lastZ.photo)}" data-ref="${esc(lastZ.ref||'')}"`:''}>Z אחרון${lastZ.ref?' · מס׳ '+esc(lastZ.ref):''} · <bdi dir="ltr">${dshort(lastZ.date)}${lastZ.at?' '+pad(new Date(lastZ.at).getHours())+':'+pad(new Date(lastZ.at).getMinutes()):''}</bdi></div>`:'<div class="hv-line">עדיין לא הועלה Z</div>'}</div></section>
-  <section class="hv-band c3" data-act="stmt" data-v="advance" role="button" tabindex="0"><div class="hv-ic">${IC.advance}</div><div class="hv-body"><div class="hv-lbl">מפרעות עובדים</div>${moneyHTML(debt,'hv-mid')}${lastA?lastLine(lastA,'מפרעה אחרונה',empName(lastA.empId)):''}</div></section>
+  <section class="hv-band c3" data-act="stmt" data-v="advance" role="button" tabindex="0"><div class="hv-ic">${IC.advance}</div><div class="hv-body"><div class="hv-lbl">מפרעות עובדים</div>${moneyHTML(advM.reduce((t,e)=>t+(+e.amount||0),0),'hv-mid')}${lastA?lastLine(lastA,'מפרעה אחרונה',empName(lastA.empId)):''}</div></section>
   <section class="hv-band c4" data-act="stmt" data-v="owner" role="button" tabindex="0"><div class="hv-ic">${IC.owner}</div><div class="hv-body"><div class="hv-lbl">מפרעות בעלים</div>${moneyHTML(ownT,'hv-mid')}${lastO?lastLine(lastO,'מפרעה אחרונה',lastO.ref||''):''}</div></section>
   </div>
   <section class="hv-band c5" data-act="stmt" data-v="salary" role="button" tabindex="0"><div class="hv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></div><div class="hv-body"><div class="hv-lbl">משכורות</div>${moneyHTML(salM,'hv-mid')}${lastS?lastLine(lastS,'משכורת אחרונה',empName(lastS.empId)):''}</div></section>
@@ -1278,10 +1278,10 @@ function viewEmps(){
   const list=S.employees.filter(e=>!e.deleted&&(e.branch===S.branch||e.branch==='both'));
   const active=list.filter(e=>e.active!==false),total=active.reduce((s,e)=>s+empDebt(e.id),0);
   let h='';
-  h+=`<div class="sumgrid"><div class="sum"><small>חוב מפרעות פתוח · ${BRANCHES[S.branch]}</small><span class="v">${ils(total)}</span></div><div class="sum"><small>עובדים עם חוב</small><span class="v num">${active.filter(e=>empDebt(e.id)>0).length}</span></div></div>`;
+  h+=`<div class="sumgrid"><div class="sum"><small>מפרעות החודש · ${BRANCHES[S.branch]}</small><span class="v">${ils(total)}</span></div><div class="sum"><small>עובדים שלקחו החודש</small><span class="v num">${active.filter(e=>empDebt(e.id)>0).length}</span></div></div>`;
   h+=`<section><div class="sec-h"><h2>עובדים</h2>${S.readOnly?'':'<button class="chipbtn" data-act="addEmp">+ עובד חדש</button>'}</div><div class="list">`;
   if(!list.length)h+=`<div class="empty">עוד לא הוספת עובדים לסניף הזה. הוסף עובד כדי לרשום לו מפרעות.</div>`;
-  h+=list.sort((a,b)=>empDebt(b.id)-empDebt(a.id)).map(e=>{const d=empDebt(e.id);return `<button class="emp" data-act="emp" data-id="${e.id}"><span class="t"><b>${esc(e.name)}${e.active===false?' <span class="pill none">לא פעיל</span>':''}</b><small>${d>0?'חייב לקופה':d<0?'הקופה חייבת לו':'אין חוב'}</small></span><span class="a ${d>0?'out':'zero'}">${ils(d)}</span></button>`}).join('');
+  h+=list.sort((a,b)=>empDebt(b.id)-empDebt(a.id)).map(e=>{const d=empDebt(e.id);return `<button class="emp" data-act="emp" data-id="${e.id}"><span class="t"><b>${esc(e.name)}${e.active===false?' <span class="pill none">לא פעיל</span>':''}</b><small>${d>0?'מפרעות החודש':'אין מפרעות החודש'}</small></span><span class="a ${d>0?'out':'zero'}">${ils(d)}</span></button>`}).join('');
   return h+'</div></section>';
 }
 
@@ -1325,8 +1325,8 @@ function viewMonth(){
   h+=rows.length?rows.map(r=>`<tr><td><button class="chipbtn" data-act="goday" data-v="${r.date}">${hDate(r.date,{weekday:'short',day:'numeric'})}</button></td><td>${ils(r.z)}</td><td>${ils(r.deposit)}</td><td>${ils(r.advance)}</td><td>${ils(r.owner)}</td><td>${ils(r.expense)}</td><td>${ils(r.close)}</td><td>${r.counted===null?'<span class="muted">—</span>':ils(r.counted)}</td><td>${r.counted===null?'':Math.abs(r.diff)<0.01?'<span class="pill ok">✓</span>':`<span class="pill ${r.diff<0?'bad':'warn'}">${ils(r.diff,true)}</span>`}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">אין תנועות בחודש הזה</td></tr>`;
   h+=`</tbody>${rows.length?`<tfoot><tr><td>סה״כ</td><td>${ils(tot.z)}</td><td>${ils(tot.deposit)}</td><td>${ils(tot.advance)}</td><td>${ils(tot.owner)}</td><td>${ils(tot.expense)}</td><td></td><td></td><td></td></tr></tfoot>`:''}</table></div></section></details>`;
   const ids=Object.keys(emp);
-  h+=`<details class="more"><summary>מפרעות לקיזוז במשכורת</summary><section><div class="sec-h"><span>לשליחה לרו״ח</span></div><div class="table-wrap"><table><thead><tr><th>עובד</th><th>קיבל החודש</th><th>הוחזר / קוזז</th><th>יתרת חוב היום</th></tr></thead><tbody>`;
-  h+=ids.length?ids.map(id=>`<tr><td>${esc(empName(id))}</td><td>${ils(emp[id].adv)}</td><td>${ils(emp[id].back)}</td><td><b>${ils(empDebt(id))}</b></td></tr>`).join(''):`<tr><td colspan="4" class="empty">אין מפרעות בחודש הזה</td></tr>`;
+  h+=`<details class="more"><summary>מפרעות לקיזוז במשכורת</summary><section><div class="sec-h"><span>לשליחה לרו״ח</span></div><div class="table-wrap"><table><thead><tr><th>עובד</th><th>קיבל החודש</th><th>הוחזר / קוזז</th><th>לקיזוז במשכורת</th></tr></thead><tbody>`;
+  h+=ids.length?ids.map(id=>`<tr><td>${esc(empName(id))}</td><td>${ils(emp[id].adv)}</td><td>${ils(emp[id].back)}</td><td><b>${ils(emp[id].adv-emp[id].back)}</b></td></tr>`).join(''):`<tr><td colspan="4" class="empty">אין מפרעות בחודש הזה</td></tr>`;
   h+=`</tbody></table></div></section></details>`;
   h+=`<button class="btn wide" data-act="pdf">דוח PDF של החודש</button>`;
   h+=`<button class="btn wide" data-act="csv">ייצוא החודש לאקסל (CSV)</button>`;
@@ -1346,7 +1346,7 @@ function chartHTML(){const mode=S.chartMode||'day',b=S.branch,ser=zSeries(b,mode
   <div class="seg zseg" role="group" aria-label="תקופה">${Object.entries(nm).map(([m,l])=>`<button data-act="chart" data-v="${m}" aria-pressed="${mode===m}">${l}</button>`).join('')}</div>
   <div class="zbars m-${mode}">${ser.map((x,i)=>`<div class="zb${x.cur?' cur':''}"><span class="zv">${x.v?k(x.v):''}</span><span class="zcol"><i style="height:${Math.round(x.v/mx*100)}%;animation-delay:${i*45}ms"></i></span><span class="zl">${x.l}</span></div>`).join('')}</div>
   <div class="line muted"><span>סה״כ ${nm[mode]==='ימים'?'14 ימים':nm[mode]==='שבועות'?'8 שבועות':'6 חודשים'}: <b>${ils(tot)}</b></span><span>ממוצע: <b>${ils(cnt?tot/cnt:0)}</b></span></div></section>`}
-const APP_BUILD='01.12.2026 · 21:00';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
+const APP_BUILD='01.12.2026 · 21:20';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
 const SIC={
  rep:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -1403,7 +1403,7 @@ function viewSettings(){
   if(P==='emps'){
     const emps=S.employees.filter(e=>!e.deleted&&(e.branch===SB||e.branch==='both'));
     const act=emps.filter(e=>e.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'he')), off=emps.filter(e=>e.active===false).sort((a,b)=>a.name.localeCompare(b.name,'he'));
-    const row=e=>`<button class="st-item" data-act="editEmp" data-id="${e.id}"><span class="st-av">${esc((e.name||'?').trim().charAt(0))}</span><span class="st-tx"><b>${esc(e.name)}</b><small>${e.branch==='both'?'שני הסניפים':esc(BRANCHES[e.branch]||'')}${empDebt(e.id)>0?' · חוב '+rm(empDebt(e.id)):''}</small></span><span class="st-ch" aria-hidden="true">‹</span></button>`;
+    const row=e=>`<button class="st-item" data-act="editEmp" data-id="${e.id}"><span class="st-av">${esc((e.name||'?').trim().charAt(0))}</span><span class="st-tx"><b>${esc(e.name)}</b><small>${e.branch==='both'?'שני הסניפים':esc(BRANCHES[e.branch]||'')}${empDebt(e.id)>0?' · החודש '+rm(empDebt(e.id)):''}</small></span><span class="st-ch" aria-hidden="true">‹</span></button>`;
     h+=`<div class="st-grp st-grp-row"><span>פעילים · ${act.length}</span>${ro?'':'<button class="chipbtn" data-act="addEmp">+ עובד חדש</button>'}</div><div class="st-list">${act.length?act.map(row).join(''):`<div class="empty">אין עובדים פעילים בסניף ${esc(BRANCHES[SB])}</div>`}</div>`;
     if(off.length)h+=`<div class="st-grp">לא פעילים</div><div class="st-list dim">${off.map(row).join('')}</div>`;
     return h;
@@ -1473,7 +1473,7 @@ function empSheet(emp){
 // delete: the employee leaves every list, but old entries and reports keep the name
 function delEmp(){const b=document.getElementById('eDel');if(!b||!EF.id)return;
   if(b.dataset.sure!=='1'){const d=empDebt(EF.id);b.dataset.sure='1';
-    b.textContent=d?`יש לו יתרת חוב ${ils(d)} · לחץ שוב כדי למחוק`:'לחץ שוב כדי למחוק את העובד';b.classList.add('danger');b.style.color='#fff';return}
+    b.textContent=d?`יש לו מפרעות החודש ${ils(d)} · לחץ שוב כדי למחוק`:'לחץ שוב כדי למחוק את העובד';b.classList.add('danger');b.style.color='#fff';return}
   S.employees=S.employees.map(e=>e.id===EF.id?{...e,deleted:true,active:false}:e);saveEmployees();toast('העובד נמחק');closeSheet();render()}
 function saveEmp(){const n=document.getElementById('eName').value.trim();if(!n){const e=document.getElementById('eErr');e.textContent='כתוב שם';e.hidden=false;return}
   EF.name=n;EF.branch=document.getElementById('eBr').value;const a=document.getElementById('eAct');if(a)EF.active=a.checked;
@@ -1485,7 +1485,7 @@ function saveEmp(){const n=document.getElementById('eName').value.trim();if(!n){
 function empDetail(id){
   const e=S.employees.find(x=>x.id===id);const d=empDebt(id);const ent=empEntries(id);
   let h=`<div class="sheet-h"><h3>${esc(e?.name||'')}</h3><button class="iconbtn" data-act="close" aria-label="סגור">✕</button></div>
-  <div class="sum"><small>יתרת חוב לקופה</small><span class="v">${ils(d)}</span></div>`;
+  <div class="sum"><small>מפרעות החודש</small><span class="v">${ils(d)}</span></div>`;
   if(!S.readOnly)h+=`<div class="actions"><button class="act out" data-act="empnew" data-v="advance" data-id="${id}"><span class="s">−</span>מפרעה</button><button class="act in" data-act="empnew" data-v="repay" data-id="${id}"><span class="s">+</span>החזיר מזומן</button><button class="act" data-act="empnew" data-v="offset" data-id="${id}"><span class="s">=</span>קוזז משכורת</button></div>`;
   h+=`<div class="list">${ent.length?ent.map(x=>entryRow(x,true)).join(''):'<div class="empty">אין תנועות לעובד הזה</div>'}</div>`;
   openSheet(h);
@@ -1640,8 +1640,8 @@ async function exportCsv(){
   L.push(['תאריך','Z','הפקדה','מפרעות','משיכת בעלים','הוצאות','יתרה צפויה','נספר','פער'].map(q).join(','));
   for(const r of rows)L.push([r.date,r.z,r.deposit,r.advance,r.owner,r.expense,r.close.toFixed(2),r.counted===null?'':r.counted,r.counted===null?'':r.diff.toFixed(2)].map(q).join(','));
   L.push(['סה"כ',tot.z,tot.deposit,tot.advance,tot.owner,tot.expense].map(q).join(','));L.push('');
-  L.push(['עובד','מפרעות החודש','הוחזר/קוזז','יתרת חוב'].map(q).join(','));
-  for(const id of Object.keys(emp))L.push([empName(id),emp[id].adv,emp[id].back,empDebt(id)].map(q).join(','));
+  L.push(['עובד','מפרעות החודש','הוחזר/קוזז','לקיזוז במשכורת'].map(q).join(','));
+  for(const id of Object.keys(emp))L.push([empName(id),emp[id].adv,emp[id].back,emp[id].adv-emp[id].back].map(q).join(','));
   L.push('');L.push(['פירוט תנועות'].map(q).join(','));L.push(['תאריך','סניף','סוג','סכום','עובד','אסמכתא','הערה'].map(q).join(','));
   const brs=b==='both'?Object.keys(BRANCHES):[b];
   for(const d of [...S.days.values()].filter(d=>brs.includes(d.branch)&&d.date.startsWith(S.month)).sort((x,y)=>x.date<y.date?-1:1))
@@ -1866,7 +1866,7 @@ function zDraw(){document.documentElement.classList.toggle('zlock',!!Z);try{tlRa
     h+=`<div class="q">${title}</div>`;
     if(people.length)h+=`<div class="hchips"><button data-act="hwho" data-v="" aria-pressed="${!Z.histWho}">כולם</button>${people.map(([k,n])=>`<button data-act="hwho" data-v="${esc(k)}" aria-pressed="${Z.histWho===k}">${esc(n)}</button>`).join('')}</div>`;
     h+=`<div class="hsum"><span>${T==='w'?'נכנס החודש':T==='salary'?'שולם החודש':T==='z'?'נכנס החודש':T==='deposit'?'הופקד החודש':T==='savings'||T==='change'||T==='changeback'?'הועבר החודש':'נלקח החודש'}</span><b><span class="cur">₪</span>${nf.format(mt)}</b></div>`;
-    if(T==='advance'&&Z.histWho)h+=`<div class="hsum"><span>חוב פתוח</span><b><span class="cur">₪</span>${nf.format(empDebt(Z.histWho))}</b></div>`;
+    if(T==='advance'&&Z.histWho)h+=`<div class="hsum"><span>מפרעות החודש</span><b><span class="cur">₪</span>${nf.format(empDebt(Z.histWho))}</b></div>`;
     h+=`<div class="hlist">${F.length?F.map(x=>{const t=x.at?new Date(x.at):null;const [y,mm,dd]=x.date.split('-');return `<div class="hwrap"><button class="hdel" data-act="hdel" data-id="${esc(x.id)}" data-date="${x.date}">מחק</button><div class="hrow"><span class="hd">${x.who&&!Z.histWho?`<b>${esc(x.who)}</b>`:''}<small>${dd}.${mm}.${y}${t?` · ${pad(t.getHours())}:${pad(t.getMinutes())}`:''}</small></span><span class="ha"><span class="cur">₪</span>${nf.format(x.amount)}</span></div></div>`}).join(''):'<div class="hempty">אין רשומות</div>'}</div>${F.length?'<div class="khint">למחיקה משכו שורה ימינה</div>':''}
     <div class="acts">${T==='deposit'&&!Z.back?'<button class="ok" data-act="newdep">הפקדה חדשה</button><button class="lnk" data-act="hback">חזרה</button>':'<button class="ok" data-act="hback">חזרה</button>'}</div>`}
   else if(Z.stage==='ledger'){const L=[];for(const d of S.days.values())if(d.branch===Z.branch)for(const e of d.entries){const v=cashOf(e);if(!v)continue;L.push({id:e.id,date:d.date,at:e.at||'',v,label:TYPES[e.type]?.label||e.type,who:e.type==='advance'||e.type==='repay'?empName(e.empId):e.type==='owner'?(e.ref||''):''})}
@@ -1967,9 +1967,9 @@ function stmtHTML(k,b){
     b3={l:'סה״כ מתחילת הרישום',v:sum(items),sub:`${items.length} דוחות Z`}}
   else if(k==='advance'){items=all.filter(e=>e.empId&&['advance','repay','offset'].includes(e.type));title='מפרעות עובדים';ic=IC.advance;signed=true;
     const ids=[...new Set([...S.employees.filter(e=>e.branch===b).map(e=>e.id),...items.map(e=>e.empId)])];const debts=ids.map(id=>[empName(id),empDebt(id)]).filter(x=>Math.abs(x[1])>0.001).sort((a,c)=>c[1]-a[1]);
-    l1='חוב פתוח';big1=debts.reduce((t,x)=>t+x[1],0);desc=e=>(e.type==='advance'?'':e.type==='repay'?'החזר · ':'קיזוז · ')+empName(e.empId);
+    l1='מפרעות החודש';big1=debts.reduce((t,x)=>t+x[1],0);desc=e=>(e.type==='advance'?'':e.type==='repay'?'החזר · ':'קיזוז · ')+empName(e.empId);
     const am=items.filter(e=>e.type==='advance'&&inM(e));b2={l:`מפרעות ב${mname}`,v:sum(am),sub:`${am.length} מפרעות`};
-    b3={l:'חוב לפי עובד',v:null,sub:debts.length?rows(debts):'אין חובות פתוחים'}}
+    b3={l:'לפי עובד · החודש',v:null,sub:debts.length?rows(debts):'אין מפרעות החודש'}}
   else if(k==='salary'){items=all.filter(e=>e.type==='salary');title='משכורות';ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg>';l1=`משכורות ב${mname}`;big1=sum(items.filter(inM));desc=e=>empName(e.empId);
     const im=items.filter(inM);const by={};for(const e of im)by[e.empId]=(by[e.empId]||0)+(+e.amount||0);
     b2={l:'משכורת אחרונה',v:items[0]?+items[0].amount:0,sub:items[0]?`${esc(empName(items[0].empId))} · <bdi dir="ltr">${dshort(items[0].date)}</bdi>`:'עדיין לא שולמו משכורות'};
