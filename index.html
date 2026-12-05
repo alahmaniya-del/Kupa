@@ -1012,7 +1012,7 @@ function dayDiff(a,b){const p=s=>{const [y,m,d]=s.split('-').map(Number);return 
 function hDate(s,o){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('he-IL',o||{weekday:'long',day:'numeric',month:'long'})}
 function prevMonth(ym){const [y,m]=ym.split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+pad(m-1)}
 function mName(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('he-IL',{month:'long'})}
-function salPick(date,cur,act,br){const m=date.slice(0,7),d=+date.slice(8,10);if(d>10)return '';const p=prevMonth(m);if(br&&isClosed(br,p))return '';const _x=0,v=cur||m;return `<div class="salpick"><span>המפרעה שייכת לחודש</span><div class="seg sm" role="group" aria-label="המפרעה שייכת לחודש">${[p,m].map(x=>`<button type="button" data-act="${act}" data-v="${x}" aria-pressed="${v===x}">${mName(x)}</button>`).join('')}</div>${v===p?`<small class="salnote">תירשם ב־${lastDayTxt(p)} עם הערה "ניתנה בפועל ב־${dTxt(date)}"</small>`:''}</div>`}
+function salPick(date,cur,act,br){const m=date.slice(0,7),d=+date.slice(8,10);if(d>10)return '';const p=prevMonth(m),v=cur||m;return `<div class="salpick"><span>לקיזוז במשכורת של</span><div class="seg sm" role="group" aria-label="לקיזוז במשכורת של">${[p,m].map(x=>`<button type="button" data-act="${act}" data-v="${x}" aria-pressed="${v===x}">${mName(x)}</button>`).join('')}</div>${v===p?`<small class="salnote">נרשמת היום ומופיעה בטבלת הקיזוז של ${mName(p)}</small>`:''}</div>`}
 function lastDay(ym){const [y,m]=ym.split('-').map(Number);return ym+'-'+pad(new Date(y,m,0).getDate())}
 function dTxt(iso){return +iso.slice(8,10)+'.'+ +iso.slice(5,7)}
 function lastDayTxt(ym){return dTxt(lastDay(ym))}
@@ -1270,7 +1270,7 @@ function viewHome(){
   const moves=all.filter(e=>cashOf(e)).slice(0,30);
   const dshort=ds=>{const [y,m,d]=ds.split('-');return `${d}/${m}/${y.slice(2)}`};
   const lab0=e=>(e.type==='z'?'Z'+(e.ref?' מס׳ '+e.ref:''):e.type==='deposit'?'הפקדה לבנק':e.type==='savings'?'העברה לחיסכון':e.type==='change'?'העברה לקופת עודף':e.type==='changeback'?'החזרה מקופת עודף':e.type==='w'?'W'+(e.ref?' מס׳ '+e.ref:''):e.type==='advance'?'מפרעת עובד · '+empName(e.empId):e.type==='salary'?'משכורת · '+empName(e.empId):e.type==='owner'?'מפרעת בעלים · '+(e.ref||'')+(e.note?' · '+e.note:''):(TYPES[e.type]?.label||''));
-  const lab=e=>{const t=lab0(e),n=e.note&&/בפועל/.test(e.note)?e.note.replace('הופקד בפועל','הופקד').replace('ניתנה בפועל','ניתנה').replace('נמשך בפועל','נמשך'):'';return n?t+' · '+n:t};
+  const lab=e=>{const t=lab0(e)+(e.salMonth?' · לקיזוז ב'+mName(e.salMonth):''),n=e.note&&/בפועל/.test(e.note)?e.note.replace('הופקד בפועל','הופקד').replace('ניתנה בפועל','ניתנה').replace('נמשך בפועל','נמשך'):'';return n?t+' · '+n:t};
   const lastZ=all.find(e=>e.type==='z');const lastA=all.find(e=>e.type==='advance');const lastS=all.find(e=>e.type==='salary');const lastC=all.find(e=>e.type==='change'||e.type==='changeback');const salM=all.filter(e=>e.type==='salary'&&e.date.startsWith(mk)).reduce((t,e)=>t+(+e.amount||0),0);const chgT=changeBal(b);const lastO=all.find(e=>e.type==='owner');
   const whenTxt=e=>`<bdi dir="ltr">${dshort(e.date)}${e.at?' '+pad(new Date(e.at).getHours())+':'+pad(new Date(e.at).getMinutes()):''}</bdi>`;
   const whenS=e=>{const [y,m,d]=e.date.split('-');return `<bdi dir="ltr">${d}/${m}${e.at?' '+pad(new Date(e.at).getHours())+':'+pad(new Date(e.at).getMinutes()):''}</bdi>`};
@@ -1381,7 +1381,7 @@ function chartHTML(){const mode=S.chartMode||'day',b=S.branch,ser=zSeries(b,mode
   <div class="seg zseg" role="group" aria-label="תקופה">${Object.entries(nm).map(([m,l])=>`<button data-act="chart" data-v="${m}" aria-pressed="${mode===m}">${l}</button>`).join('')}</div>
   <div class="zbars m-${mode}">${ser.map((x,i)=>`<div class="zb${x.cur?' cur':''}"><span class="zv">${x.v?k(x.v):''}</span><span class="zcol"><i style="height:${Math.round(x.v/mx*100)}%;animation-delay:${i*45}ms"></i></span><span class="zl">${x.l}</span></div>`).join('')}</div>
   <div class="line muted"><span>סה״כ ${nm[mode]==='ימים'?'14 ימים':nm[mode]==='שבועות'?'8 שבועות':'6 חודשים'}: <b>${ils(tot)}</b></span><span>ממוצע: <b>${ils(cnt?tot/cnt:0)}</b></span></div></section>`}
-const APP_BUILD='01.12.2026 · 22:30';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
+const APP_BUILD='05.12.2026 · 22:35';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
 const SIC={
  rep:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -1462,7 +1462,7 @@ function drawEntry(){
   if(F.reading)h+=`<div class="banner info">קורא את שורת המזומן מה־Z…</div>`;
   else if(F.aiNote&&F.type==='z')h+=`<p class="pill ${/לא /.test(F.aiNote)?'warn':'ok'}" style="margin:0">${esc(F.aiNote)}</p>`;
   h+=`<div class="field"><label for="fAmt">${F.type==='adjust'?'סכום (מינוס לחוסר)':'סכום ב־₪'}</label><input id="fAmt" class="amt" inputmode="decimal" value="${esc(F.amount)}" placeholder="0"></div>`;
-  if(t.emp){h+=`<div class="field"><label for="fEmp">עובד</label>${true?`<select id="fEmp"><option value="">בחר עובד</option>${emps.map(e=>`<option value="${e.id}" ${e.id===F.empId?'selected':''}>${esc(e.name)}</option>`).join('')}<option value="__other" ${F.empId==='__other'||String(F.empId).startsWith('n:')?'selected':''}>אחר…</option></select>${F.type==='advance'&&!F.editing?salPick(F.date,F.salM,'fsal',F.branch):''}${F.empId==='__other'||String(F.empId).startsWith('n:')?`<input id="fOther" placeholder="שם העובד" value="${esc(F.other||(String(F.empId).startsWith('n:')?F.empId.slice(2):''))}" style="margin-top:6px">`:''}`:`<div class="banner info"><span>אין עובדים בסניף.</span><button class="btn" data-act="addEmp">הוסף עובד</button></div>`}</div>`}
+  if(t.emp){h+=`<div class="field"><label for="fEmp">עובד</label>${true?`<select id="fEmp"><option value="">בחר עובד</option>${emps.map(e=>`<option value="${e.id}" ${e.id===F.empId?'selected':''}>${esc(e.name)}</option>`).join('')}<option value="__other" ${F.empId==='__other'||String(F.empId).startsWith('n:')?'selected':''}>אחר…</option></select>${F.type==='advance'?salPick(F.date,F.salM,'fsal',F.branch):''}${F.empId==='__other'||String(F.empId).startsWith('n:')?`<input id="fOther" placeholder="שם העובד" value="${esc(F.other||(String(F.empId).startsWith('n:')?F.empId.slice(2):''))}" style="margin-top:6px">`:''}`:`<div class="banner info"><span>אין עובדים בסניף.</span><button class="btn" data-act="addEmp">הוסף עובד</button></div>`}</div>`}
   if(F.type==='z'){h+=`<div class="field photo"><label>צילום Z</label>`;
     if(F.photoBusy)h+=`<div class="banner info">מעלה צילום…</div>`;
     else if(F.photo)h+=`<a href="#" target="_blank" rel="noopener"><img data-photo="${esc(F.photo)}" alt="צילום Z"></a><div class="inrow"><label class="filebtn" for="fCam">צלם שוב</label><button class="btn ghost" data-act="fnophoto">הסר</button></div>`;
@@ -1487,7 +1487,7 @@ function saveEntry(){
   if(TYPES[F.type].emp&&!F.empId)return bad('בחר עובד');
   if(F.empId==='__other'||String(F.empId).startsWith('n:')){const nm=(F.other||'').trim();if(!nm)return bad('כתוב את שם העובד');F.empId='n:'+nm}
   const e={id:F.editing?.id||uid(),type:F.type,amount:Math.round(a*100)/100,at:F.editing?.at||new Date().toISOString()};
-  if(TYPES[F.type].emp)e.empId=F.empId;if(F.type==='advance'&&!F.editing){const bd=backDate(F.date,F.salM,F.branch);if(bd){{const lf=cashThrough(F.branch,bd.date);if(a>lf+0.004)return bad(`ביתרה של ${mName(F.salM)} נשארו רק ${ils(Math.max(0,lf))}`)}F.date=bd.date;F.note=(F.note.trim()?F.note.trim()+' · ':'')+bd.note}}if(F.type==='z'&&F.photo)e.photo=F.photo;if(F.photoBusy)return bad('המתן לסיום העלאת הצילום');if(F.ref.trim())e.ref=F.ref.trim();if(F.note.trim())e.note=F.note.trim();
+  if(TYPES[F.type].emp)e.empId=F.empId;if(F.type==='advance'){if(F.salM&&F.salM===prevMonth(F.date.slice(0,7)))e.salMonth=F.salM;else delete e.salMonth}if(F.type==='z'&&F.photo)e.photo=F.photo;if(F.photoBusy)return bad('המתן לסיום העלאת הצילום');if(F.ref.trim())e.ref=F.ref.trim();if(F.note.trim())e.note=F.note.trim();
   if(F.editing){const old=getDay(F.editing.branch,F.editing.date);if(F.editing.branch!==F.branch||F.editing.date!==F.date){saveDay({...old,entries:old.entries.filter(x=>x.id!==e.id)})}}
   const day=getDay(F.branch,F.date);const entries=day.entries.filter(x=>x.id!==e.id);entries.push(e);saveDay({...day,entries});
   closeSheet();toast(F.editing?'נשמר':TYPES[e.type].label+' נרשם');render();
@@ -1539,7 +1539,7 @@ function mcatStep(d){const i=MCATS.indexOf(S.mcat);if(i<0)return;const j=i+d;if(
   document.addEventListener('touchstart',e=>{if(S.tab!=='month'||!S.mcat||e.touches.length!==1||document.documentElement.classList.contains('rp-on')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<800)mcatStep(dx>0?1:-1)},{passive:true});})();
-function realDate(e,date){if(e.note&&/ניתנה בפועל/.test(e.note))return e.note;if(!e.at)return '';const d=new Date(e.at),loc=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return loc>date?'ניתנה בפועל ב־'+d.getDate()+'.'+(d.getMonth()+1):''}
+function realDate(e,date){if(e.salMonth)return 'לקיזוז במשכורת '+mName(e.salMonth);if(e.note&&/ניתנה בפועל/.test(e.note))return e.note;if(!e.at)return '';const d=new Date(e.at),loc=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return loc>date?'ניתנה בפועל ב־'+d.getDate()+'.'+(d.getMonth()+1):''}
 /* סגירת חודש */
 function cashThrough(b,date){let t=0;for(const d of S.days.values())if(d.branch===b&&d.date<=date)t+=dayNet(d);return Math.round(t*100)/100}
 function isClosed(b,ym){return !!(S.settings&&S.settings.closed&&S.settings.closed[b]&&S.settings.closed[b][ym])}
@@ -1884,11 +1884,11 @@ function noCash(n,b){const bal=Math.round(cashNow(b)*100)/100,max=Math.round((ba
 function cashNow(b){let t=0;for(const d of S.days.values())if(d.branch===b)t+=dayNet(d);return t}
 function empKeep(){const a=document.getElementById('oAmt');if(a)Z.amount=a.value;const o=document.getElementById('eOther');if(o)Z.other=o.value}
 function empConfirm(){empKeep();const n=parseAmt(Z.amount);
-  if(!isFinite(n)||n<=0){Z.err='הכנס סכום';zDraw();return}{const m=noCash(n,Z.branch);if(m){Z.err=m;zDraw();return}}if(!Z.empId){Z.err='בחר עובד';zDraw();return}{const bd=(Z.ptype||'advance')==='advance'?backDate(Z.date,Z.salM,Z.branch):null;if(bd){const lf=cashThrough(Z.branch,bd.date);if(n>lf+0.004){Z.err=`ביתרה של ${mName(Z.salM)} נשארו רק ${ils(Math.max(0,lf))}`;zDraw();return}}}
+  if(!isFinite(n)||n<=0){Z.err='הכנס סכום';zDraw();return}{const m=noCash(n,Z.branch);if(m){Z.err=m;zDraw();return}}if(!Z.empId){Z.err='בחר עובד';zDraw();return}
   let id=Z.empId;if(id==='__other'){const nm=(Z.other||'').trim();if(!nm){Z.err='כתוב את שם העובד';zDraw();return}Z.other=nm;Z.stage='addask';zDraw();return}
   empFinish(id)}
 function empFinish(id){const n=parseAmt(Z.amount);
-  const z=Z;const bd=(z.ptype||'advance')==='advance'?backDate(z.date,z.salM,z.branch):null;const day=getDay(z.branch,bd?bd.date:z.date);saveDay({...day,entries:[...day.entries,{id:uid(),type:z.ptype||'advance',amount:Math.round(n*100)/100,empId:id,at:new Date().toISOString(),...(bd?{note:bd.note}:{})}]});render();z.sum=mkSum(z.ptype==='salary'?'תשלום משכורת':'מפרעת עובד',Math.round(n*100)/100,empName(id));
+  const z=Z;const sm=(z.ptype||'advance')==='advance'&&z.salM&&z.salM===prevMonth(z.date.slice(0,7))&&+z.date.slice(8,10)<=10?z.salM:'';const day=getDay(z.branch,z.date);saveDay({...day,entries:[...day.entries,{id:uid(),type:z.ptype||'advance',amount:Math.round(n*100)/100,empId:id,at:new Date().toISOString(),...(sm?{salMonth:sm}:{})}]});render();z.sum=mkSum(z.ptype==='salary'?'תשלום משכורת':'מפרעת עובד',Math.round(n*100)/100,empName(id));
   z.stage='done';zDraw();setTimeout(()=>{if(Z===z)zClose()},5000)}
 const XF={dep:{type:'deposit',title:'הפקדה לבנק',done:'ההפקדה נרשמה',hist:'היסטוריית הפקדות'},sav:{type:'savings',title:'העברה לחיסכון',done:'ההעברה נרשמה',hist:'היסטוריית העברות לחיסכון'},chg:{type:'change',title:'העברה לקופת עודף',done:'ההעברה נרשמה',hist:'היסטוריית העברות לקופת עודף'},w:{type:'w',title:'W',done:'ה־W נרשם',hist:'היסטוריית W'},chb:{type:'changeback',title:'החזרה מקופת עודף לקופה',done:'הכסף הוחזר לקופה',hist:'היסטוריית החזרות מעודף'}};
 function nextW(b){let m=0;for(const d of S.days.values())if(d.branch===b)for(const e of d.entries)if(e.type==='w'&&/^\d+$/.test(String(e.ref||'')))m=Math.max(m,+e.ref);return String(m+1).padStart(3,'0')}
