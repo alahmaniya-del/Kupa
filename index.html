@@ -899,6 +899,14 @@ details.more>:not(summary){margin:0 12px 12px}
 #mco .mc-dep{border-color:rgba(28,50,42,.2);background:rgba(255,255,255,.3)}
 #mco .mc-big input{border-bottom-color:rgba(28,50,42,.3);color:#1c322a}
 #mco .mc-close{background:#1c322a;color:#f3efe6}
+.zcal{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 10px}
+.zc-h,.zc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;direction:rtl}
+.zc-h span{text-align:center;color:var(--muted);font-weight:800;font-size:.75rem;padding-bottom:6px}
+.zc-d{aspect-ratio:1/1.05;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--sunk);color:var(--muted)}
+.zc-d b{font-size:.7rem;font-weight:700}.zc-d span{font-size:.7rem;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;color:#1c322a}
+.zc-d.on{background:#1c322a;color:#c7c2b5}.zc-d.on span{color:#f3efe6}
+.zc-d.sat{opacity:.45}.zc-d.now{outline:2px solid #b59a62;outline-offset:-2px}
+.mc-more{margin-top:2px}
 /* monthly report: screen preview + print */
 #rpo{scroll-padding-top:70px;position:fixed;inset:0;z-index:60;background:#d9d5cc;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top,0px)) 10px calc(24px + env(safe-area-inset-bottom,0px))}
 :root.pwa #rpo{padding-top:calc(64px + env(safe-area-inset-top,0px))}
@@ -1381,7 +1389,7 @@ function chartHTML(){const mode=S.chartMode||'day',b=S.branch,ser=zSeries(b,mode
   <div class="seg zseg" role="group" aria-label="תקופה">${Object.entries(nm).map(([m,l])=>`<button data-act="chart" data-v="${m}" aria-pressed="${mode===m}">${l}</button>`).join('')}</div>
   <div class="zbars m-${mode}">${ser.map((x,i)=>`<div class="zb${x.cur?' cur':''}"><span class="zv">${x.v?k(x.v):''}</span><span class="zcol"><i style="height:${Math.round(x.v/mx*100)}%;animation-delay:${i*45}ms"></i></span><span class="zl">${x.l}</span></div>`).join('')}</div>
   <div class="line muted"><span>סה״כ ${nm[mode]==='ימים'?'14 ימים':nm[mode]==='שבועות'?'8 שבועות':'6 חודשים'}: <b>${ils(tot)}</b></span><span>ממוצע: <b>${ils(cnt?tot/cnt:0)}</b></span></div></section>`}
-const APP_BUILD='05.12.2026 · 22:45';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
+const APP_BUILD='05.12.2026 · 23:00';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
 const SIC={
  rep:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -1570,6 +1578,12 @@ const MC_T={deposit:'הפקדה לבנק',advance:'מפרעת עובד',owner:'�
 const MC_IC={deposit:'<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M9 21v-5h6v5"/>',advance:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',owner:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',salary:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>'};
 function mcHide(){const o=document.getElementById('mco');if(o)o.remove();document.documentElement.classList.remove('mc-on')}
 function mcDone(P){let o=document.getElementById('mco');if(!o)return;o.innerHTML=`<div class="mc-card mc-ok"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div class="mc-ttl">${mName(P)} נסגר</div><div class="mc-foot">כל ה־Z וההפקדות של ${mName(P)} נמצאים באותו חודש</div><button class="btn mc-close" data-act="mccancel">סיום</button></div>`}
+function zCal(m,L,k){const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate(),first=new Date(y,mo-1,1).getDay(),sum={},refs={};
+  for(const x of L){const d=+x.date.slice(8,10);sum[d]=(sum[d]||0)+(+x.e.amount||0);if(x.e.ref)(refs[d]=refs[d]||[]).push(x.e.ref)}
+  const fmt=v=>Math.round(v).toLocaleString('he-IL'),td=today();
+  let c='';for(let i=0;i<first;i++)c+='<i></i>';
+  for(let d=1;d<=n;d++){const iso=m+'-'+pad(d),dow=(first+d-1)%7,v=sum[d];c+=`<div class="zc-d${v?' on':''}${dow===6?' sat':''}${iso===td?' now':''}" ${v?`title="${refs[d]?k.toUpperCase()+' '+refs[d].join(', ')+' · ':''}₪${Math.round(v).toLocaleString('he-IL')}"`:''}><b>${d}</b>${v?`<span>${fmt(v)}</span>`:''}</div>`}
+  return `<section class="zcal" aria-label="לוח ${k.toUpperCase()} לפי ימים"><div class="zc-h">${['א','ב','ג','ד','ה','ו','ש'].map(x=>`<span>${x}</span>`).join('')}</div><div class="zc-g">${c}</div></section>`}
 function mcatView(b){
   const m=S.month,brs=b==='both'?Object.keys(BRANCHES):[b],[y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate();
   const k=S.mcat,types=k==='change'?['change','changeback']:[k];
@@ -1592,7 +1606,7 @@ function mcatView(b){
   return `<div class="mc-top"><button class="chipbtn" data-act="mcatback">› חזרה לדוחות</button>${L.length?`<button class="chipbtn mc-pdf" data-act="mcatpdf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>ייצוא PDF</button>`:''}</div>
   <div class="mc-dots" role="tablist" aria-label="קטגוריות">${MCATS.map(c=>`<button role="tab" data-act="mcat" data-v="${c}" aria-selected="${c===k}" aria-label="${MCAT_T[c]}"></button>`).join('')}</div>
   <div class="mc-head mc-in-${S.mcatDir||'n'}" style="${({deposit:'background:#1c322a;color:#f3efe6',advance:'background:#7d9c88;color:#14231c',owner:'background:#b59a62;color:#14231c',salary:'background:#3e6a56;color:#f3efe6',z:'background:var(--surface);color:var(--ink);border:1px solid var(--line)',w:'background:var(--surface);color:var(--ink);border:1px solid var(--line)'})[k]||''}"><small>${esc(hMonth(m))} · ${b==='both'?'כל הסניפים':esc(BRANCHES[b])}</small><h2>${T}</h2><div class="mc-tot">${ils(total)}</div><small>${L.length===1?'פעולה אחת':L.length+' פעולות'}${k==='change'?' · העברות פחות החזרות':''}</small></div>
-  <div class="mc-list mc-in-${S.mcatDir||'n'}">${body||'<div class="empty">אין פעולות בחודש הזה</div>'}</div>`;
+  ${(k==='z'||k==='w')&&L.length?zCal(m,L,k)+`<details class="more mc-more"><summary>פירוט לפי ימים · ${L.length}</summary><div class="mc-list">${body}</div></details>`:`<div class="mc-list mc-in-${S.mcatDir||'n'}">${body||'<div class="empty">אין פעולות בחודש הזה</div>'}</div>`}`;
 }
 function mcatPdfHTML(){
   const b=S.monthBranch,m=S.month,brs=b==='both'?Object.keys(BRANCHES):[b],[y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate();
