@@ -1389,7 +1389,7 @@ function chartHTML(){const mode=S.chartMode||'day',b=S.branch,ser=zSeries(b,mode
   <div class="seg zseg" role="group" aria-label="תקופה">${Object.entries(nm).map(([m,l])=>`<button data-act="chart" data-v="${m}" aria-pressed="${mode===m}">${l}</button>`).join('')}</div>
   <div class="zbars m-${mode}">${ser.map((x,i)=>`<div class="zb${x.cur?' cur':''}"><span class="zv">${x.v?k(x.v):''}</span><span class="zcol"><i style="height:${Math.round(x.v/mx*100)}%;animation-delay:${i*45}ms"></i></span><span class="zl">${x.l}</span></div>`).join('')}</div>
   <div class="line muted"><span>סה״כ ${nm[mode]==='ימים'?'14 ימים':nm[mode]==='שבועות'?'8 שבועות':'6 חודשים'}: <b>${ils(tot)}</b></span><span>ממוצע: <b>${ils(cnt?tot/cnt:0)}</b></span></div></section>`}
-const APP_BUILD='05.12.2026 · 23:00';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
+const APP_BUILD='08.12.2026 · 07:10';window.KUPA_BUILD=APP_BUILD;{const u=document.querySelector('#spl .supd');if(u)u.textContent='עדכון אחרון של האפליקציה: '+APP_BUILD}
 const SIC={
  rep:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -2012,9 +2012,10 @@ function zDraw(){document.documentElement.classList.toggle('zlock',!!Z);try{tlRa
   else if((Z.stage==='owner'||Z.stage==='dep'||Z.stage==='emp')&&Z.autoF){Z.autoF=false;const i=document.getElementById('oAmt');if(i){i.focus({preventScroll:true});}}
   else el.querySelector('.ok')?.focus();
 }
+function zGapDate(num,b){let nx=null;for(const d of S.days.values())if(d.branch===b)for(const e of d.entries)if(e.type==='z'&&+e.ref===+num+1)nx=d.date;if(!nx)return null;const dt=new Date(nx+'T12:00:00');dt.setDate(dt.getDate()-1);if(dt.getDay()===6)dt.setDate(dt.getDate()-1);return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())}
 function zNums(b){const r=[];for(const d of S.days.values())if(d.branch===b)for(const e of d.entries)if(e.type==='z'&&/^\d+$/.test(String(e.ref||'')))r.push(+e.ref);return r}
 function lastZ(b){const r=zNums(b);return r.length?Math.max(...r):null}
-function zNumCheck(num,b){if(!/^\d+$/.test(String(num||'')))return 'חסר מספר Z';const r=zNums(b);if(r.includes(+num))return `Z מספר ${num} כבר הוזן`;if(r.length){const last=Math.max(...r);if(+num<last)return `Z מספר ${num} ישן יותר מהאחרון שהוזן (${last})`;if(+num!==last+1)return `דילגת על Z. האחרון שהוזן ${last}, הבא צריך להיות ${last+1}`}return ''}
+function zNumCheck(num,b){if(!/^\d+$/.test(String(num||'')))return 'חסר מספר Z';const r=zNums(b);if(r.includes(+num))return `Z מספר ${num} כבר הוזן`;if(r.length){const last=Math.max(...r);if(+num<last)return '';if(+num!==last+1)return `דילגת על Z. האחרון שהוזן ${last}, הבא צריך להיות ${last+1}`}return ''}
 async function startZ(file,kind){kind=kind||'z';
   const my=++zToken;
   Z={stage:'scan',zk:kind,img:'',amount:null,ref:'',date:today(),branch:S.branch,photo:'',token:my};zDraw();
@@ -2030,13 +2031,15 @@ async function startZ(file,kind){kind=kind||'z';
   else if(zNums(Z.branch).includes(+Z.ref)){zDup();return}
   else{const m=zNumCheck(Z.ref,Z.branch);if(m){Z.err=m;Z.stage='zbad'}else Z.stage='confirm'}
   if(v&&typeof v.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&v.date<=today()&&dayDiff(v.date,today())<=7){Z.date=v.date;if(typeof v.time==='string'&&/^\d{1,2}:\d{2}$/.test(v.time)){const [hh,mm]=v.time.split(':').map(Number);const [y,m,d]=v.date.split('-').map(Number);const dt=new Date(y,m-1,d,hh,mm);if(!isNaN(dt)&&dt<=new Date())Z.zAt=dt.toISOString()}}
+  if(Z.zk!=='w'&&/^\d+$/.test(String(Z.ref||''))){const r=zNums(Z.branch);if(r.length&&+Z.ref<Math.max(...r)&&!(v&&v.date)){const g=zGapDate(Z.ref,Z.branch);if(g)Z.date=g}}
   zDraw();
 }
 async function zConfirm(){
   if(!Z)return;
   if(Z.stage==='edit'){const n=parseAmt(document.getElementById('zAmt').value);Z.ref=(document.getElementById('zNum').value||'').replace(/\D/g,'');if(!isFinite(n)||n<=0){Z.err='הכנס סכום';zDraw();return}Z.amount=Math.round(n*100)/100}
   if(Z.zk!=='w'){if(/^\d+$/.test(String(Z.ref||''))&&zNums(Z.branch).includes(+Z.ref)){zDup();return}
-  {const m=zNumCheck(Z.ref,Z.branch);if(m){Z.err=m;Z.stage=Z.stage==='edit'?'edit':'zbad';zDraw();return}}}else Z.ref=nextW(Z.branch);
+  {const m=zNumCheck(Z.ref,Z.branch);if(m){Z.err=m;Z.stage=Z.stage==='edit'?'edit':'zbad';zDraw();return}}
+  {const r=zNums(Z.branch);if(r.length&&+Z.ref<Math.max(...r)&&Z.date===today()){const g=zGapDate(Z.ref,Z.branch);if(g)Z.date=g}}}else Z.ref=nextW(Z.branch);
   Z.err='';const z=Z;z.stage='saving';zDraw();
   const photo=z.up?await z.up:(z.photo||'');
   const day=getDay(z.branch,z.date);const e={id:uid(),type:z.zk==='w'?'w':'z',amount:z.amount,at:z.zAt||new Date().toISOString()};if(photo)e.photo=photo;if(z.ref)e.ref=z.ref;
